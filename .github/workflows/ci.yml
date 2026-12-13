@@ -466,11 +466,13 @@ jobs:
           sudo sh -c "echo 'export APACHE_RUN_USER=runner' >> /etc/apache2/envvars"
           sudo sh -c "echo 'export APACHE_RUN_GROUP=docker' >> /etc/apache2/envvars"
           # From Ubuntu 26.04 apache2.service is sandboxed - ProtectHome=read-only prevents writing to the
-          # project in /home/runner, and MemoryDenyWriteExecute=yes prevents PHP from using PCRE JIT
+          # project in /home/runner, MemoryDenyWriteExecute=yes prevents PHP from using PCRE JIT, and
+          # RestrictSUIDSGID=yes makes mkdir() with the setgid bit (Filesystem.folder_create_mask 02775) fail with EPERM
           cat << EOF > __apache2-override.conf
           [Service]
           ProtectHome=no
           MemoryDenyWriteExecute=no
+          RestrictSUIDSGID=no
           EOF
           sudo mkdir -p /etc/systemd/system/apache2.service.d
           sudo cp __apache2-override.conf /etc/systemd/system/apache2.service.d/override.conf
